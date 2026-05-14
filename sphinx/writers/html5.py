@@ -17,6 +17,8 @@ from sphinx.util.docutils import SphinxTranslator
 from sphinx.util.images import get_image_size
 
 if TYPE_CHECKING:
+    from typing import Any
+
     from docutils.nodes import Element, Node, Text
 
     from sphinx.builders import Builder
@@ -63,6 +65,13 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):  # type: ignore[misc]
         self._fieldlist_row_indices = [0]
         self.required_params_left = 0
         self._has_maths_elements: bool = False
+
+    def starttag(self, node: Element, tagname: str, *args: Any, **atts: Any) -> str:
+        # Respect lang already decided by Sphinx (e.g., on <html>).
+        if 'lang' not in atts:
+            if lang := node.attributes.get('lang'):
+                atts['lang'] = lang
+        return super().starttag(node, tagname, *args, **atts)
 
     def visit_start_of_file(self, node: Element) -> None:
         # only occurs in the single-file builder
